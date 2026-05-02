@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>???</title>
+    <style>
+        @font-face {
+            font-family: 'SGA';
+            src: url('sga.ttf');
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #000;
+            color: white;
+            font-family: 'Courier New', Courier, monospace;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Die Animation im Hintergrund */
+        #canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        /* Die Benutzeroberfläche */
+        .input-container {
+            position: relative;
+            z-index: 10;
+            text-align: center;
+        }
+
+        input {
+            background: transparent;
+            border: none;
+            border-bottom: 2px solid #888; /* Heller für bessere Sichtbarkeit */
+            color: white;
+            font-size: 2.5rem;
+            text-align: center;
+            outline: none;
+            padding: 10px;
+            width: 350px;
+            letter-spacing: 8px;
+            transition: border-bottom 0.5s;
+        }
+
+        input:focus {
+            border-bottom: 2px solid #fff;
+        }
+
+        /* Fehlermeldungs-Container bleibt leer */
+        #message {
+            margin-top: 20px;
+            font-size: 1rem;
+            color: #ff0000;
+            min-height: 1.5em;
+            letter-spacing: 2px;
+        }
+
+        /* Gedicht-Container */
+        #poem-container {
+            position: relative;
+            z-index: 20;
+            text-align: left;
+            display: none;
+            line-height: 1.8;
+            padding: 40px;
+            max-width: 80%;
+            background-color: black; 
+            box-shadow: 0 0 60px 60px black; 
+        }
+
+        .poem-line {
+            opacity: 0;
+            transition: opacity 2s ease;
+            margin-bottom: 12px;
+            color: #ddd;
+            font-size: 1.1rem;
+        }
+
+        .poem-line.visible {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body onclick="document.getElementById('passwordInput').focus()">
+
+    <canvas id="canvas"></canvas>
+
+    <div class="input-container" id="ui">
+        <!-- Komplett leeres Eingabefeld ohne Platzhalter -->
+        <input type="text" id="passwordInput" autocomplete="off" spellcheck="false" autofocus>
+        <div id="message"></div>
+    </div>
+
+    <div id="poem-container">
+        <!-- Akrostichon: UMcItQu2gIA -->
+        <div class="poem-line">Uralte Schatten im Nebel verschwinden</div>
+        <div class="poem-line">Mitternacht kommt, um das Schicksal zu binden</div>
+        <div class="poem-line">chiffren aus Asche im staubigen Licht</div>
+        <div class="poem-line">Innerhalb flüstert, was niemand verspricht</div>
+        <div class="poem-line">tausend Geheimnisse hält dieser Ort</div>
+        <div class="poem-line">Quälend trägt Stille die Hoffnung nun fort</div>
+        <div class="poem-line">unmessbar weit ist der Weg in den Schacht</div>
+        <div class="poem-line">2 Augen wachen in tiefer Nacht</div>
+        <div class="poem-line">grausame Leere das Schweigen erhellt</div>
+        <div class="poem-line">Immernoch folgst du der Spur durch die Welt</div>
+        <div class="poem-line">Alles versinkt, wenn der Vorhang nun fällt</div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        const input = document.getElementById('passwordInput');
+        const message = document.getElementById('message');
+        const ui = document.getElementById('ui');
+        const poemContainer = document.getElementById('poem-container');
+
+        // Das Losungswort
+        const secret = "SNOE";
+
+        let characters = "ᔑʖᓵ↸ᒷ⎓⊣⍑╎⋮ꖎᒲリ𝙹ℸℸℸ⚍⍊∴ Vil ̇/ || ⨀";
+        let particles = [];
+
+        function resize() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        class Particle {
+            constructor() { this.reset(); }
+            reset() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.char = characters[Math.floor(Math.random() * characters.length)];
+                this.size = Math.random() * 20 + 10;
+                this.speed = Math.random() * 0.8 + 0.2;
+                this.opacity = Math.random() * 0.45;
+            }
+            draw() {
+                ctx.fillStyle = `rgba(255, 255, 255, ${this.opacity})`;
+                ctx.font = `${this.size}px SGA, Courier New`;
+                ctx.fillText(this.char, this.x, this.y);
+                this.y -= this.speed;
+                if (this.y < -30) this.reset();
+            }
+        }
+
+        for (let i = 0; i < 65; i++) particles.push(new Particle());
+
+        function animate() {
+            ctx.fillStyle = "rgba(0, 0, 0, 0.15)";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => p.draw());
+            requestAnimationFrame(animate);
+        }
+        animate();
+
+        // Passwort-Abfrage für "SNOE"
+        input.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') {
+                const val = input.value.trim().toUpperCase();
+                if (val === secret) {
+                    ui.style.display = "none";
+                    poemContainer.style.display = "block";
+                    const lines = document.querySelectorAll('.poem-line');
+                    lines.forEach((line, index) => {
+                        setTimeout(() => {
+                            line.classList.add('visible');
+                        }, index * 1000);
+                    });
+                } else {
+                    message.innerText = "FALSCH";
+                    input.value = "";
+                    setTimeout(() => { 
+                        message.innerText = ""; 
+                    }, 1500);
+                }
+            }
+        });
+
+        // Sicherstellen, dass das Feld beim Laden aktiv ist
+        window.onload = () => { input.focus(); };
+    </script>
+</body>
+</html>
